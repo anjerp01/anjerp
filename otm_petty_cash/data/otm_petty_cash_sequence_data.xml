@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Per-branch voucher sequences (expense/receipt/replenishment/transfer)
+             are created lazily by otm.petty.cash.branch._get_next_voucher_no()
+             the first time each is needed, so no branches exist yet to seed
+             here. This file is a placeholder / future home for any
+             company-wide sequences (e.g. a global audit-log reference)
+             added in later phases. -->
+    </data>
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem id="menu_lead_import"
+              name="Import Leads"
+              action="action_lead_import_wizard"
+              parent="custom_leads_19.menu_leads_root"
+              sequence="25"
+              groups="custom_leads_19.group_super_admin,custom_leads_19.group_lead_manager,custom_leads_19.group_lead_team_lead"/>
+</odoo>

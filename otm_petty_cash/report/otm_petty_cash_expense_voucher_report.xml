@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_otm_petty_cash_expense_voucher_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.env.user.lang)"/>
+            <div class="page">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h2>Petty Cash Voucher</h2>
+                        <div class="text-muted"><span t-field="o.branch_id.name"/></div>
+                    </div>
+                    <div class="text-end">
+                        <img t-att-src="'/report/barcode/QR/%s?width=100&amp;height=100' % o.voucher_no"
+                             style="width:90px;height:90px;" alt="QR"/>
+                    </div>
+                </div>
+
+                <table class="table table-sm table-borderless" style="width:100%;">
+                    <tr>
+                        <td style="width:50%;"><strong>Voucher No.</strong><br/><span t-field="o.voucher_no"/></td>
+                        <td style="width:50%;"><strong>Date</strong><br/><span t-field="o.date"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Branch</strong><br/><span t-field="o.branch_id.name"/></td>
+                        <td><strong>Cash Account</strong><br/><span t-field="o.cash_account_id.name"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vendor</strong><br/><span t-field="o.partner_id.name">-</span></td>
+                        <td><strong>Category</strong><br/><span t-field="o.category_id.name"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Employee</strong><br/><span t-field="o.employee_id.name">-</span></td>
+                        <td><strong>Payment Mode</strong><br/><span t-field="o.payment_mode"/></td>
+                    </tr>
+                </table>
+
+                <h5 class="mt-4">Description</h5>
+                <p t-field="o.description">-</p>
+
+                <table class="table table-sm mt-3" style="width:60%; margin-left:auto;">
+                    <tr>
+                        <td>Amount</td>
+                        <td class="text-end"><span t-field="o.amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            Tax / GST
+                            <span class="text-muted" t-if="o.gst_type != 'none'">
+                                (<t t-esc="'Inclusive' if o.gst_type == 'inclusive' else 'Exclusive'"/> @ <t t-esc="o.gst_percentage"/>%)
+                            </span>
+                            <span class="text-muted" t-else="">(No GST)</span>
+                        </td>
+                        <td class="text-end"><span t-field="o.tax_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                    </tr>
+                    <tr style="border-top: 2px solid #333;">
+                        <td><strong>Total</strong></td>
+                        <td class="text-end"><strong><span t-field="o.total_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></strong></td>
+                    </tr>
+                </table>
+
+                <div class="row mt-5" style="margin-top:60px;">
+                    <div class="col-4 text-center">
+                        <div style="border-top:1px solid #333; margin-top:40px;">Prepared By</div>
+                        <div class="text-muted small" t-esc="o.submitted_by.name or ''"/>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border-top:1px solid #333; margin-top:40px;">Verified By</div>
+                        <div class="text-muted small" t-esc="o.verified_by.name or ''"/>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border-top:1px solid #333; margin-top:40px;">Approved By</div>
+                        <div class="text-muted small" t-esc="o.approved_by.name or ''"/>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <img t-att-src="'/report/barcode/Code128/%s?width=300&amp;height=40&amp;humanreadable=1' % o.voucher_no"
+                         style="height:40px;" alt="Barcode"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_otm_petty_cash_expense_voucher">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="otm_petty_cash.report_otm_petty_cash_expense_voucher_document"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_otm_petty_cash_expense_voucher" model="ir.actions.report">
+        <field name="name">Expense Voucher</field>
+        <field name="model">otm.petty.cash.expense</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">otm_petty_cash.report_otm_petty_cash_expense_voucher</field>
+        <field name="report_file">otm_petty_cash.report_otm_petty_cash_expense_voucher</field>
+        <field name="print_report_name">'Voucher - %s' % (object.voucher_no)</field>
+        <field name="binding_model_id" ref="model_otm_petty_cash_expense"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

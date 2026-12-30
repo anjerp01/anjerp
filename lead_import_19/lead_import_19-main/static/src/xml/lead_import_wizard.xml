@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="lead_import_19.PreviewWidget">
+    <div class="o_liw_preview">
+        <t t-set="d" t-value="data"/>
+        <t t-if="d.headers.length">
+            <div style="overflow-x:auto">
+                <table class="o_liw_table">
+                    <thead><tr>
+                        <th>#</th>
+                        <t t-foreach="d.headers" t-as="h" t-key="h"><th t-esc="h"/></t>
+                    </tr></thead>
+                    <tbody>
+                        <t t-foreach="d.rows" t-as="row" t-key="row_index">
+                            <tr>
+                                <td class="o_liw_num" t-esc="row_index + 1"/>
+                                <t t-foreach="row" t-as="cell" t-key="cell_index">
+                                    <td t-esc="cell || '—'"/>
+                                </t>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+        <t t-else=""><div class="o_liw_empty">No preview available.</div></t>
+    </div>
+</t>
+
+<t t-name="lead_import_19.ResultWidget">
+    <div class="o_liw_result">
+        <t t-set="r" t-value="result"/>
+        <t t-if="r">
+            <div class="o_liw_cards">
+                <div class="o_liw_card o_liw_created">
+                    <div class="o_liw_num" t-esc="r.created"/><div>Created</div>
+                </div>
+                <div class="o_liw_card o_liw_updated">
+                    <div class="o_liw_num" t-esc="r.updated"/><div>Updated</div>
+                </div>
+                <div class="o_liw_card o_liw_skipped">
+                    <div class="o_liw_num" t-esc="r.skipped"/><div>Skipped</div>
+                </div>
+                <div class="o_liw_card o_liw_total">
+                    <div class="o_liw_num" t-esc="r.total"/><div>Total Rows</div>
+                </div>
+            </div>
+            <t t-if="r.errors and r.errors.length">
+                <div class="o_liw_err_title">Errors (<t t-esc="r.errors.length"/>)</div>
+                <table class="o_liw_table">
+                    <thead><tr><th>Row</th><th>Error</th></tr></thead>
+                    <tbody>
+                        <t t-foreach="r.errors" t-as="e" t-key="e.row">
+                            <tr><td t-esc="e.row"/><td t-esc="e.error"/></tr>
+                        </t>
+                    </tbody>
+                </table>
+            </t>
+        </t>
+    </div>
+</t>
+
+</templates>

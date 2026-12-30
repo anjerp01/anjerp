@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+<t t-name="otm_petty_cash.ReplenishmentRequestDialog">
+    <Dialog title="'Request Fund Refill'" size="'lg'" contentClass="'o_pc_wizard_dialog'">
+        <div t-if="state.error" class="alert alert-danger py-2">
+            <t t-esc="state.error"/>
+        </div>
+
+        <h6 class="o_pc_section_label">Branch</h6>
+        <div class="o_pc_card_grid">
+            <div t-foreach="state.branches" t-as="branch" t-key="branch.id"
+                 t-attf-class="o_pc_select_card {{ state.branchId === branch.id ? 'o_pc_select_card_active' : '' }}"
+                 t-on-click="() => this.selectBranch(branch.id)">
+                <i class="fa fa-building o_pc_card_icon"/>
+                <div class="o_pc_card_title"><t t-esc="branch.name"/></div>
+                <div class="o_pc_card_sub"><t t-esc="branch.code"/></div>
+            </div>
+            <div t-if="!state.branches.length" class="text-muted">No branches available.</div>
+        </div>
+
+        <h6 class="o_pc_section_label mt-3" t-if="state.branchId">Cash Account</h6>
+        <div class="o_pc_pill_wrap" t-if="state.branchId">
+            <span t-foreach="state.accounts" t-as="account" t-key="account.id"
+                  t-attf-class="o_pc_pill {{ state.accountId === account.id ? 'o_pc_pill_active' : '' }}"
+                  t-on-click="() => this.selectAccount(account.id)">
+                <t t-esc="account.name"/>
+            </span>
+            <span t-if="!state.accounts.length" class="text-muted">No active accounts on this branch.</span>
+        </div>
+
+        <hr/>
+
+        <div class="row">
+            <div class="col-4">
+                <label class="o_pc_section_label">Requested Amount</label>
+                <input type="number" min="0" step="0.01" class="form-control" t-model.number="state.requestedAmount"/>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12">
+                <label class="o_pc_section_label">Reason</label>
+                <textarea class="form-control" rows="2" placeholder="Why does this branch need topping up?"
+                          t-model="state.reason"/>
+            </div>
+        </div>
+
+        <t t-set-slot="footer">
+            <button class="btn btn-primary" t-att-disabled="!canSubmit" t-on-click="() => this.submitRequest()">
+                <i class="fa fa-paper-plane me-1"/>Submit Request
+            </button>
+            <button class="btn btn-secondary" t-on-click="() => this.props.close()">Cancel</button>
+        </t>
+    </Dialog>
+</t>
+
+</templates>

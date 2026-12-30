@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+<t t-name="otm_petty_cash.ExpenseRequestDialog">
+    <Dialog title="'Add Expense'" size="'lg'" contentClass="'o_pc_wizard_dialog'">
+        <div t-if="state.error" class="alert alert-danger py-2">
+            <t t-esc="state.error"/>
+        </div>
+
+        <h6 class="o_pc_section_label">Branch</h6>
+        <div class="o_pc_card_grid">
+            <div t-foreach="state.branches" t-as="branch" t-key="branch.id"
+                 t-attf-class="o_pc_select_card {{ state.branchId === branch.id ? 'o_pc_select_card_active' : '' }}"
+                 t-on-click="() => this.selectBranch(branch.id)">
+                <i class="fa fa-building o_pc_card_icon"/>
+                <div class="o_pc_card_title"><t t-esc="branch.name"/></div>
+                <div class="o_pc_card_sub"><t t-esc="branch.code"/></div>
+            </div>
+            <div t-if="!state.branches.length" class="text-muted">No branches available.</div>
+        </div>
+
+        <h6 class="o_pc_section_label mt-3" t-if="state.branchId">Cash Account</h6>
+        <div class="o_pc_pill_wrap" t-if="state.branchId">
+            <span t-foreach="state.accounts" t-as="account" t-key="account.id"
+                  t-attf-class="o_pc_pill {{ state.accountId === account.id ? 'o_pc_pill_active' : '' }}"
+                  t-on-click="() => this.selectAccount(account.id)">
+                <t t-esc="account.name"/>
+            </span>
+            <span t-if="!state.accounts.length" class="text-muted">No active accounts on this branch.</span>
+        </div>
+
+        <h6 class="o_pc_section_label mt-3">Category</h6>
+        <div class="o_pc_pill_wrap">
+            <span t-foreach="state.categories" t-as="cat" t-key="cat.id"
+                  t-attf-class="o_pc_pill {{ state.categoryId === cat.id ? 'o_pc_pill_active' : '' }}"
+                  t-on-click="() => this.selectCategory(cat.id)">
+                <t t-esc="cat.name"/>
+            </span>
+            <span t-if="!state.categories.length" class="text-muted">No categories configured.</span>
+        </div>
+
+        <h6 class="o_pc_section_label mt-3">Payment Mode</h6>
+        <div class="o_pc_pill_wrap">
+            <span t-foreach="paymentModes" t-as="mode" t-key="mode.value"
+                  t-attf-class="o_pc_pill {{ state.paymentMode === mode.value ? 'o_pc_pill_active' : '' }}"
+                  t-on-click="() => this.selectPaymentMode(mode.value)">
+                <t t-esc="mode.label"/>
+            </span>
+        </div>
+
+        <h6 class="o_pc_section_label mt-3">GST</h6>
+        <div class="o_pc_pill_wrap">
+            <span t-foreach="gstTypes" t-as="gstOption" t-key="gstOption.value"
+                  t-attf-class="o_pc_pill {{ state.gstType === gstOption.value ? 'o_pc_pill_active' : '' }}"
+                  t-on-click="() => this.selectGstType(gstOption.value)">
+                <t t-esc="gstOption.label"/>
+            </span>
+        </div>
+        <div t-if="state.gstType !== 'none'" class="mt-2">
+            <div class="o_pc_pill_wrap mb-2">
+                <span t-foreach="gstPresets" t-as="pct" t-key="pct"
+                      t-attf-class="o_pc_pill o_pc_pill_sm {{ state.gstPercentage === pct ? 'o_pc_pill_active' : '' }}"
+                      t-on-click="() => this.selectGstPreset(pct)">
+                    <t t-esc="pct"/>%
+                </span>
+            </div>
+            <div class="row">
+                <div class="col-4">
+                    <label class="o_pc_section_label">GST %</label>
+                    <input type="number" min="0" step="0.01" class="form-control" t-model.number="state.gstPercentage"/>
+                </div>
+            </div>
+        </div>
+
+        <hr/>
+
+        <div class="row">
+            <div class="col-4">
+                <label class="o_pc_section_label">
+                    <t t-if="state.gstType === 'inclusive'">Bill Total (Incl. GST)</t>
+                    <t t-elif="state.gstType === 'exclusive'">Amount (Excl. GST)</t>
+                    <t t-else="">Amount</t>
+                </label>
+                <input type="number" min="0" step="0.01" class="form-control" t-model.number="state.amount"/>
+            </div>
+            <div class="col-4" t-if="state.gstType !== 'none'">
+                <label class="o_pc_section_label">GST Amount</label>
+                <input type="text" class="form-control" readonly="readonly" t-att-value="computed.tax.toFixed(2)"/>
+            </div>
+            <div class="col-4">
+                <label class="o_pc_section_label">Total Payable</label>
+                <input type="text" class="form-control fw-bold" readonly="readonly" t-att-value="computed.total.toFixed(2)"/>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12">
+                <label class="o_pc_section_label">Description</label>
+                <textarea class="form-control" rows="2" t-model="state.description"/>
+            </div>
+        </div>
+
+        <h6 class="o_pc_section_label mt-3">Bills</h6>
+        <div class="o_pc_bill_list mb-2" t-if="state.files.length">
+            <div t-foreach="state.files" t-as="file" t-key="file_index" class="o_pc_bill_chip">
+                <i class="fa fa-file-o me-1"/>
+                <span t-esc="file.name"/>
+                <i class="fa fa-times ms-2 o_pc_bill_remove" t-on-click="() => this.removeFile(file_index)"/>
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" t-on-click="() => this.triggerFilePicker()">
+            <i class="fa fa-upload me-1"/>Upload Bill(s)
+        </button>
+        <input type="file" t-ref="fileInput" multiple="multiple" class="d-none"
+               accept="image/*,application/pdf" t-on-change="(ev) => this.onFilesSelected(ev)"/>
+
+        <t t-set-slot="footer">
+            <button class="btn btn-primary" t-att-disabled="!canSubmit" t-on-click="() => this.submitRequest()">
+                <i class="fa fa-paper-plane me-1"/>Submit Expense
+            </button>
+            <button class="btn btn-secondary" t-on-click="() => this.props.close()">Cancel</button>
+        </t>
+    </Dialog>
+</t>
+
+</templates>

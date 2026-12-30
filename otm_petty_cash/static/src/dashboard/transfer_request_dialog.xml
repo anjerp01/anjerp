@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+<t t-name="otm_petty_cash.TransferRequestDialog">
+    <Dialog title="'Request Transfer'" size="'lg'" contentClass="'o_pc_wizard_dialog'">
+        <div t-if="state.error" class="alert alert-danger py-2">
+            <t t-esc="state.error"/>
+        </div>
+
+        <div class="row">
+            <!-- FROM -->
+            <div class="col-6">
+                <h6 class="o_pc_section_label">From</h6>
+                <div class="o_pc_card_grid">
+                    <div t-foreach="state.branches" t-as="branch" t-key="branch.id"
+                         t-attf-class="o_pc_select_card {{ state.sourceBranchId === branch.id ? 'o_pc_select_card_active' : '' }}"
+                         t-on-click="() => this.selectSourceBranch(branch.id)">
+                        <i class="fa fa-building o_pc_card_icon"/>
+                        <div class="o_pc_card_title"><t t-esc="branch.name"/></div>
+                        <div class="o_pc_card_sub"><t t-esc="branch.code"/></div>
+                    </div>
+                    <div t-if="!state.branches.length" class="text-muted">No branches available.</div>
+                </div>
+
+                <h6 class="o_pc_section_label mt-3" t-if="state.sourceBranchId">Cash Account</h6>
+                <div class="o_pc_pill_wrap" t-if="state.sourceBranchId">
+                    <span t-foreach="state.sourceAccounts" t-as="account" t-key="account.id"
+                          t-attf-class="o_pc_pill {{ state.sourceAccountId === account.id ? 'o_pc_pill_active' : '' }}"
+                          t-on-click="() => this.selectSourceAccount(account.id)">
+                        <t t-esc="account.name"/>
+                    </span>
+                    <span t-if="!state.sourceAccounts.length" class="text-muted">No active accounts on this branch.</span>
+                </div>
+            </div>
+
+            <!-- TO -->
+            <div class="col-6">
+                <h6 class="o_pc_section_label">To</h6>
+                <div class="o_pc_card_grid">
+                    <div t-foreach="destinationBranches" t-as="branch" t-key="branch.id"
+                         t-attf-class="o_pc_select_card {{ state.destinationBranchId === branch.id ? 'o_pc_select_card_active' : '' }}"
+                         t-on-click="() => this.selectDestinationBranch(branch.id)">
+                        <i class="fa fa-building o_pc_card_icon"/>
+                        <div class="o_pc_card_title"><t t-esc="branch.name"/></div>
+                        <div class="o_pc_card_sub"><t t-esc="branch.code"/></div>
+                    </div>
+                    <div t-if="!destinationBranches.length" class="text-muted">Pick a source branch first.</div>
+                </div>
+
+                <h6 class="o_pc_section_label mt-3" t-if="state.destinationBranchId">Cash Account</h6>
+                <div class="o_pc_pill_wrap" t-if="state.destinationBranchId">
+                    <span t-foreach="state.destinationAccounts" t-as="account" t-key="account.id"
+                          t-attf-class="o_pc_pill {{ state.destinationAccountId === account.id ? 'o_pc_pill_active' : '' }}"
+                          t-on-click="() => this.selectDestinationAccount(account.id)">
+                        <t t-esc="account.name"/>
+                    </span>
+                    <span t-if="!state.destinationAccounts.length" class="text-muted">No active accounts on this branch.</span>
+                </div>
+            </div>
+        </div>
+
+        <hr/>
+
+        <div class="row">
+            <div class="col-4">
+                <label class="o_pc_section_label">Amount</label>
+                <input type="number" min="0" step="0.01" class="form-control"
+                       t-model.number="state.amount"/>
+            </div>
+            <div class="col-4">
+                <label class="o_pc_section_label">Reference</label>
+                <input type="text" class="form-control" t-model="state.reference"/>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12">
+                <label class="o_pc_section_label">Reason</label>
+                <textarea class="form-control" rows="2" t-model="state.reason"/>
+            </div>
+        </div>
+
+        <t t-set-slot="footer">
+            <button class="btn btn-primary" t-att-disabled="!canSubmit" t-on-click="() => this.submitRequest()">
+                <i class="fa fa-paper-plane me-1"/>Submit Request
+            </button>
+            <button class="btn btn-secondary" t-on-click="() => this.props.close()">Cancel</button>
+        </t>
+    </Dialog>
+</t>
+
+</templates>

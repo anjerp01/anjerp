@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+<t t-name="otm_petty_cash.Dashboard">
+    <Layout display="display">
+        <div class="o_petty_cash_dashboard p-3">
+            <div t-if="state.loading" class="text-center p-5">
+                <i class="fa fa-spin fa-circle-o-notch fa-2x"/>
+            </div>
+            <t t-else="">
+                <!-- Quick actions -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Dashboard</h4>
+                    <div class="o_pc_toolbar">
+                        <button class="btn btn-primary btn-sm" t-on-click="() => this.openNewTransferRequest()">
+                            <i class="fa fa-exchange me-1"/>Request Transfer
+                        </button>
+                        <button class="btn btn-primary btn-sm" t-on-click="() => this.openNewReplenishmentRequest()">
+                            <i class="fa fa-refresh me-1"/>Request Refill
+                        </button>
+                        <button class="btn btn-primary btn-sm" t-on-click="() => this.openNewExpenseRequest()">
+                            <i class="fa fa-plus me-1"/>Add Expense
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI cards -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3 col-6">
+                        <div class="o_pc_kpi_card">
+                            <div class="o_pc_kpi_label">Current Cash</div>
+                            <div class="o_pc_kpi_value" t-esc="formatMonetary(state.data.kpi.current_cash)"/>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="o_pc_kpi_card">
+                            <div class="o_pc_kpi_label">Today's Expense</div>
+                            <div class="o_pc_kpi_value" t-esc="formatMonetary(state.data.kpi.today_expense)"/>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="o_pc_kpi_card">
+                            <div class="o_pc_kpi_label">Monthly Expense</div>
+                            <div class="o_pc_kpi_value" t-esc="formatMonetary(state.data.kpi.month_expense)"/>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openList(['submitted', 'verified'])">
+                            <div class="o_pc_kpi_label">Pending Approval</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.kpi.pending_approval"/>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openList(['approved'])">
+                            <div class="o_pc_kpi_label">Approved (Month)</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.kpi.approved_this_month"/>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openList(['rejected'])">
+                            <div class="o_pc_kpi_label">Rejected (Month)</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.kpi.rejected_this_month"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_kpi_card">
+                            <div class="o_pc_kpi_label">Budget Remaining</div>
+                            <div class="o_pc_kpi_value" t-esc="formatMonetary(state.data.kpi.budget_remaining)"/>
+                            <div class="progress mt-2" style="height: 6px;" t-if="state.data.kpi.budget_total">
+                                <div class="progress-bar bg-success"
+                                     t-attf-style="width: {{ Math.max(0, Math.min(100, 100 * state.data.kpi.budget_remaining / state.data.kpi.budget_total)) }}%"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-if="state.data.highest_usage_branch"
+                             t-on-click="() => this.openBranch(state.data.highest_usage_branch.id)">
+                            <div class="o_pc_kpi_label">Highest Usage Branch (this month)</div>
+                            <div class="o_pc_kpi_value">
+                                <t t-esc="state.data.highest_usage_branch.name"/> —
+                                <t t-esc="formatMonetary(state.data.highest_usage_branch.month_expense)"/>
+                            </div>
+                        </div>
+                        <div class="o_pc_kpi_card" t-else="">
+                            <div class="o_pc_kpi_label">Highest Usage Branch (this month)</div>
+                            <div class="o_pc_kpi_value text-muted">No expenses yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Branch overview: balance + usage per branch -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Branch Usage (this month)</h6>
+                            <div class="o_pc_chart_wrap">
+                                <canvas t-ref="branchChart"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Every Branch — Balance &amp; Usage</h6>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Branch</th>
+                                        <th class="text-end">Balance</th>
+                                        <th class="text-end">Spent (Month)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.data.branch_overview.length">
+                                        <td colspan="3" class="text-muted">No branches visible.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.branch_overview" t-as="b" t-key="b.id"
+                                        class="o_pc_row_clickable"
+                                        t-att-class="b_index === 0 and b.month_expense ? 'o_pc_row_highlight' : ''"
+                                        t-on-click="() => this.openBranch(b.id)">
+                                        <td>
+                                            <t t-esc="b.name"/>
+                                            <span t-if="b_index === 0 and b.month_expense" class="badge o_pc_badge_rejected ms-1">Highest</span>
+                                        </td>
+                                        <td class="text-end"><t t-esc="formatMonetary(b.balance)"/></td>
+                                        <td class="text-end"><t t-esc="formatMonetary(b.month_expense)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transfer tracking: branch request -> branch head approval -> Accounts payment -->
+                <h5 class="mb-2">Transfer Tracking</h5>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4 col-6">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openTransferList(['submitted'])">
+                            <div class="o_pc_kpi_label">Transfers: Awaiting Branch Approval</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.transfers.awaiting_branch_approval_count"/>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openTransferList(['branch_approved'])">
+                            <div class="o_pc_kpi_label">Transfers: Awaiting Payment (Accounts)</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.transfers.awaiting_payment_count"/>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-12">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openTransferList(['done'])">
+                            <div class="o_pc_kpi_label">Transfers: Paid (this month)</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.transfers.done_this_month_count"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Awaiting Branch Head Approval</h6>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr t-if="!state.data.transfers.awaiting_branch_approval.length">
+                                        <td class="text-muted">Nothing waiting.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.transfers.awaiting_branch_approval" t-as="tr" t-key="tr.id"
+                                        class="o_pc_row_clickable" t-on-click="() => this.openTransfer(tr.id)">
+                                        <td><t t-esc="tr.name"/></td>
+                                        <td><t t-esc="tr.source"/> → <t t-esc="tr.destination"/></td>
+                                        <td class="text-end"><t t-esc="formatMonetary(tr.amount)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Awaiting Payment (Accounts)</h6>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr t-if="!state.data.transfers.awaiting_payment.length">
+                                        <td class="text-muted">Nothing waiting.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.transfers.awaiting_payment" t-as="tr" t-key="tr.id"
+                                        class="o_pc_row_clickable" t-on-click="() => this.openTransfer(tr.id)">
+                                        <td><t t-esc="tr.name"/></td>
+                                        <td><t t-esc="tr.source"/> → <t t-esc="tr.destination"/></td>
+                                        <td class="text-end"><t t-esc="formatMonetary(tr.amount)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Replenishment (fund refill) tracking: branch request -> Branch Manager approval -> Accounts payment -->
+                <h5 class="mb-2">Refill Tracking</h5>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4 col-6">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openReplenishmentList(['submitted'])">
+                            <div class="o_pc_kpi_label">Refills: Awaiting Approval</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.replenishments.awaiting_approval_count"/>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openReplenishmentList(['approved'])">
+                            <div class="o_pc_kpi_label">Refills: Awaiting Payment (Accounts)</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.replenishments.awaiting_payment_count"/>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-12">
+                        <div class="o_pc_kpi_card o_pc_kpi_clickable" t-on-click="() => this.openReplenishmentList(['paid'])">
+                            <div class="o_pc_kpi_label">Refills: Paid (this month)</div>
+                            <div class="o_pc_kpi_value" t-esc="state.data.replenishments.paid_this_month_count"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Awaiting Branch Manager Approval</h6>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr t-if="!state.data.replenishments.awaiting_approval.length">
+                                        <td class="text-muted">Nothing waiting.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.replenishments.awaiting_approval" t-as="rf" t-key="rf.id"
+                                        class="o_pc_row_clickable" t-on-click="() => this.openReplenishment(rf.id)">
+                                        <td><t t-esc="rf.name"/></td>
+                                        <td><t t-esc="rf.branch"/></td>
+                                        <td class="text-end"><t t-esc="formatMonetary(rf.amount)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Awaiting Payment (Accounts)</h6>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr t-if="!state.data.replenishments.awaiting_payment.length">
+                                        <td class="text-muted">Nothing waiting.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.replenishments.awaiting_payment" t-as="rf" t-key="rf.id"
+                                        class="o_pc_row_clickable" t-on-click="() => this.openReplenishment(rf.id)">
+                                        <td><t t-esc="rf.name"/></td>
+                                        <td><t t-esc="rf.branch"/></td>
+                                        <td class="text-end"><t t-esc="formatMonetary(rf.amount)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Expense by Category (this month)</h6>
+                            <div class="o_pc_chart_wrap">
+                                <canvas t-ref="categoryChart"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Expense Trend (last 6 months)</h6>
+                            <div class="o_pc_chart_wrap">
+                                <canvas t-ref="trendChart"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lists -->
+                <h5 class="mb-2">Expenses</h5>
+                <div class="row g-3">
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Pending Approvals</h6>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr t-if="!state.data.pending.length">
+                                        <td class="text-muted">Nothing pending.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.pending" t-as="rec" t-key="rec.id"
+                                        class="o_pc_row_clickable" t-on-click="() => this.openExpense(rec.id)">
+                                        <td><t t-esc="rec.voucher_no"/></td>
+                                        <td><t t-esc="rec.branch"/></td>
+                                        <td class="text-end"><t t-esc="formatMonetary(rec.amount)"/></td>
+                                        <td><span t-attf-class="badge o_pc_badge_{{ rec.state }}" t-esc="rec.state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <div class="o_pc_panel">
+                            <h6>Recent Expenses</h6>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr t-if="!state.data.recent.length">
+                                        <td class="text-muted">No expenses yet.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.recent" t-as="rec" t-key="rec.id"
+                                        class="o_pc_row_clickable" t-on-click="() => this.openExpense(rec.id)">
+                                        <td><t t-esc="rec.voucher_no"/></td>
+                                        <td><t t-esc="rec.category"/></td>
+                                        <td class="text-end"><t t-esc="formatMonetary(rec.amount)"/></td>
+                                        <td><span t-attf-class="badge o_pc_badge_{{ rec.state }}" t-esc="rec.state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </Layout>
+</t>
+
+</templates>

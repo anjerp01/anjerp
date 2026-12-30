@@ -1,0 +1,73 @@
+.o_petty_cash_dashboard .o_pc_kpi_card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    height: 100%;
+}
+
+.o_petty_cash_dashboard .o_pc_kpi_clickable {
+    cursor: pointer;
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.o_petty_cash_dashboard .o_pc_kpi_clickable:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.o_petty_cash_dashboard .o_pc_kpi_label {
+    font-size: 0.8rem;
+    color: #757575;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.o_petty_cash_dashboard .o_pc_kpi_value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #212121;
+}
+
+.o_petty_cash_dashboard .o_pc_panel {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    height: 100%;
+}
+
+.o_petty_cash_dashboard .o_pc_panel h6 {
+    color: #424242;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.o_petty_cash_dashboard .o_pc_chart_wrap {
+    position: relative;
+    height: 260px;
+}
+
+.o_petty_cash_dashboard .o_pc_row_clickable {
+    cursor: pointer;
+}
+
+.o_petty_cash_dashboard .o_pc_row_clickable:hover {
+    background-color: #f5f5f5;
+}
+
+.o_petty_cash_dashboard .o_pc_row_highlight {
+    background-color: #fff3e0;
+}
+
+.o_petty_cash_dashboard .o_pc_badge_draft { background-color: #9e9e9e; }
+.o_petty_cash_dashboard .o_pc_badge_submitted { background-color: #42a5f5; }
+.o_petty_cash_dashboard .o_pc_badge_verified { background-color: #ffa726; }
+.o_petty_cash_dashboard .o_pc_badge_approved,
+.o_petty_cash_dashboard .o_pc_badge_paid { background-color: #66bb6a; }
+.o_petty_cash_dashboard .o_pc_badge_rejected { background-color: #ef5350; }
+.o_petty_cash_dashboard .o_pc_badge_cancelled { background-color: #bdbdbd; }
+
+.o_petty_cash_dashboard .o_pc_toolbar {
+    display: flex;
+    gap: 8px;
+}

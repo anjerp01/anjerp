@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_otm_petty_cash_expense_register_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Petty Cash Expense Register</h2>
+                <div class="text-muted mb-3">
+                    Generated <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                </div>
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Voucher No.</th>
+                            <th>Date</th>
+                            <th>Branch</th>
+                            <th>Category</th>
+                            <th>Vendor / Employee</th>
+                            <th>Status</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="docs" t-as="o">
+                            <td><span t-field="o.voucher_no"/></td>
+                            <td><span t-field="o.date"/></td>
+                            <td><span t-field="o.branch_id.name"/></td>
+                            <td><span t-field="o.category_id.name"/></td>
+                            <td>
+                                <span t-esc="o.partner_id.name or o.employee_id.name or ''"/>
+                            </td>
+                            <td><span t-field="o.state"/></td>
+                            <td class="text-end">
+                                <span t-field="o.total_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="border-top: 2px solid #333;">
+                            <td colspan="6"><strong>Total</strong></td>
+                            <td class="text-end">
+                                <strong>
+                                    <t t-set="grand_total" t-value="sum(docs.mapped('total_amount'))"/>
+                                    <span t-esc="grand_total" t-options="{'widget': 'monetary', 'display_currency': docs[:1].currency_id}"/>
+                                </strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_otm_petty_cash_expense_register">
+        <t t-call="web.html_container">
+            <t t-call="otm_petty_cash.report_otm_petty_cash_expense_register_document"/>
+        </t>
+    </template>
+
+    <record id="action_report_otm_petty_cash_expense_register" model="ir.actions.report">
+        <field name="name">Expense Register</field>
+        <field name="model">otm.petty.cash.expense</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">otm_petty_cash.report_otm_petty_cash_expense_register</field>
+        <field name="report_file">otm_petty_cash.report_otm_petty_cash_expense_register</field>
+        <field name="print_report_name">'Expense Register'</field>
+        <field name="binding_model_id" ref="model_otm_petty_cash_expense"/>
+        <field name="binding_type">report</field>
+        <field name="multi">True</field>
+    </record>
+</odoo>

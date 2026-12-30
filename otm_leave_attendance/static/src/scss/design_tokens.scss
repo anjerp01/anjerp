@@ -1,0 +1,79 @@
+// Otomater Leave & Attendance - shared design tokens
+// Loaded before the individual dashboard stylesheets (see manifest asset
+// order) so every dashboard draws from the same palette instead of each
+// inventing its own ad-hoc colors.
+
+:root {
+    --otm-primary: #4f46e5;
+    --otm-primary-dark: #4338ca;
+    --otm-primary-light: #eef2ff;
+
+    --otm-blue: #3b82f6;
+    --otm-green: #10b981;
+    --otm-orange: #f97316;
+    --otm-red: #ef4444;
+    --otm-purple: #a855f7;
+    --otm-teal: #14b8a6;
+    --otm-amber: #f59e0b;
+    --otm-slate: #64748b;
+
+    --otm-card-radius: 16px;
+    --otm-card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --otm-card-shadow-hover: 0 8px 28px rgba(15, 23, 42, 0.10);
+    --otm-border: #eef1f6;
+}
+
+// Reusable colored icon badge for card/section headers, used across
+// dashboards instead of plain black text everywhere.
+.otm-icon-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #ffffff;
+    flex: 0 0 auto;
+
+    &.otm-badge-blue { background: linear-gradient(135deg, #60a5fa, var(--otm-blue)); }
+    &.otm-badge-green { background: linear-gradient(135deg, #34d399, var(--otm-green)); }
+    &.otm-badge-orange { background: linear-gradient(135deg, #fb923c, var(--otm-orange)); }
+    &.otm-badge-purple { background: linear-gradient(135deg, #c084fc, var(--otm-purple)); }
+    &.otm-badge-red { background: linear-gradient(135deg, #f87171, var(--otm-red)); }
+    &.otm-badge-teal { background: linear-gradient(135deg, #2dd4bf, var(--otm-teal)); }
+    &.otm-badge-amber { background: linear-gradient(135deg, #fbbf24, var(--otm-amber)); }
+}
+
+// Floating "Apply Leave" quick-access button - present on Overview and
+// Leave Balance pages so applying for leave never needs more than one
+// click from anywhere on those pages.
+.otm-fab {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--otm-primary), var(--otm-primary-dark));
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(79, 70, 229, 0.45);
+        color: #ffffff;
+    }
+
+    i {
+        font-size: 16px;
+    }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <menuitem id="menu_otm_petty_cash_root" name="Cash Management" sequence="60"
+                  web_icon="otm_petty_cash,static/description/icon.png"/>
+
+        <menuitem id="menu_otm_petty_cash_dashboard" name="Dashboard"
+                  parent="menu_otm_petty_cash_root" action="action_otm_petty_cash_dashboard" sequence="5"/>
+
+        <!-- Operations -->
+        <menuitem id="menu_otm_petty_cash_expense" name="Expenses"
+                  parent="menu_otm_petty_cash_root" action="action_otm_petty_cash_expense" sequence="10"/>
+        <menuitem id="menu_otm_petty_cash_receipt" name="Receipts"
+                  parent="menu_otm_petty_cash_root" action="action_otm_petty_cash_receipt" sequence="20"/>
+        <menuitem id="menu_otm_petty_cash_replenishment" name="Replenishment"
+                  parent="menu_otm_petty_cash_root" action="action_otm_petty_cash_replenishment" sequence="30"/>
+        <menuitem id="menu_otm_petty_cash_transfer" name="Transfers"
+                  parent="menu_otm_petty_cash_root" action="action_otm_petty_cash_transfer" sequence="40"
+                  groups="otm_petty_cash.group_petty_cash_finance_manager"/>
+
+        <menuitem id="menu_otm_petty_cash_reporting" name="Reporting"
+                  parent="menu_otm_petty_cash_root" sequence="50"
+                  groups="otm_petty_cash.group_petty_cash_branch_accountant"/>
+        <menuitem id="menu_otm_petty_cash_book_wizard" name="Cash Book / Ledger"
+                  parent="menu_otm_petty_cash_reporting" action="action_otm_petty_cash_book_wizard" sequence="10"/>
+
+        <!-- Configuration -->
+        <menuitem id="menu_otm_petty_cash_config" name="Configuration"
+                  parent="menu_otm_petty_cash_root" sequence="90"
+                  groups="otm_petty_cash.group_petty_cash_branch_manager"/>
+        <menuitem id="menu_otm_petty_cash_config_branch" name="Branches"
+                  parent="menu_otm_petty_cash_config" action="action_otm_petty_cash_branch" sequence="10"
+                  groups="otm_petty_cash.group_petty_cash_head_office"/>
+        <menuitem id="menu_otm_petty_cash_config_account" name="Cash Accounts"
+                  parent="menu_otm_petty_cash_config" action="action_otm_petty_cash_account" sequence="20"/>
+        <menuitem id="menu_otm_petty_cash_config_category" name="Categories"
+                  parent="menu_otm_petty_cash_config" action="action_otm_petty_cash_category" sequence="30"
+                  groups="otm_petty_cash.group_petty_cash_finance_manager"/>
+
+    </data>
+</odoo>

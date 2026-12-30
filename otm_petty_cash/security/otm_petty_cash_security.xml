@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- ==================================================================
+             MULTI-COMPANY: applies to every group, ANDed against the
+             branch-visibility rules below since it has no explicit group_id.
+             ================================================================== -->
+        <record id="rule_petty_cash_branch_multi_company" model="ir.rule">
+            <field name="name">Petty Cash Branch: multi-company</field>
+            <field name="model_id" ref="model_otm_petty_cash_branch"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_petty_cash_account_multi_company" model="ir.rule">
+            <field name="name">Petty Cash Account: multi-company</field>
+            <field name="model_id" ref="model_otm_petty_cash_account"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_petty_cash_expense_multi_company" model="ir.rule">
+            <field name="name">Petty Cash Expense: multi-company</field>
+            <field name="model_id" ref="model_otm_petty_cash_expense"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_petty_cash_receipt_multi_company" model="ir.rule">
+            <field name="name">Petty Cash Receipt: multi-company</field>
+            <field name="model_id" ref="model_otm_petty_cash_receipt"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_petty_cash_replenishment_multi_company" model="ir.rule">
+            <field name="name">Petty Cash Replenishment: multi-company</field>
+            <field name="model_id" ref="model_otm_petty_cash_replenishment"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_petty_cash_transfer_multi_company" model="ir.rule">
+            <field name="name">Petty Cash Transfer: multi-company</field>
+            <field name="model_id" ref="model_otm_petty_cash_transfer"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- ==================================================================
+             BRANCH VISIBILITY: Head Office / Administrator see everything.
+             Lower groups (implied upward via implied_ids) are restricted to
+             branches they're assigned to, manage, or account for. Rules
+             within the same group are ORed, and since Head Office users
+             also hold the base "user" group (via implied_ids), their
+             unrestricted rule ORs with the restricted one to grant full
+             access.
+             ================================================================== -->
+
+        <record id="rule_petty_cash_branch_own" model="ir.rule">
+            <field name="name">Petty Cash Branch: own branch only</field>
+            <field name="model_id" ref="model_otm_petty_cash_branch"/>
+            <field name="domain_force">['|', '|', ('manager_id', '=', user.id), ('accountant_id', '=', user.id), ('user_ids', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_user'))]"/>
+        </record>
+        <record id="rule_petty_cash_branch_all" model="ir.rule">
+            <field name="name">Petty Cash Branch: all branches (Accounts/Finance Manager and above)</field>
+            <field name="model_id" ref="model_otm_petty_cash_branch"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_finance_manager'))]"/>
+        </record>
+
+        <record id="rule_petty_cash_account_own" model="ir.rule">
+            <field name="name">Petty Cash Account: own branch only</field>
+            <field name="model_id" ref="model_otm_petty_cash_account"/>
+            <field name="domain_force">['|', '|', ('branch_id.manager_id', '=', user.id), ('branch_id.accountant_id', '=', user.id), ('branch_id.user_ids', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_user'))]"/>
+        </record>
+        <record id="rule_petty_cash_account_all" model="ir.rule">
+            <field name="name">Petty Cash Account: all branches (Accounts/Finance Manager and above)</field>
+            <field name="model_id" ref="model_otm_petty_cash_account"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_finance_manager'))]"/>
+        </record>
+
+        <record id="rule_petty_cash_expense_own" model="ir.rule">
+            <field name="name">Petty Cash Expense: own branch only</field>
+            <field name="model_id" ref="model_otm_petty_cash_expense"/>
+            <field name="domain_force">['|', '|', ('branch_id.manager_id', '=', user.id), ('branch_id.accountant_id', '=', user.id), ('branch_id.user_ids', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_user'))]"/>
+        </record>
+        <record id="rule_petty_cash_expense_all" model="ir.rule">
+            <field name="name">Petty Cash Expense: all branches (Accounts/Finance Manager and above)</field>
+            <field name="model_id" ref="model_otm_petty_cash_expense"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_finance_manager'))]"/>
+        </record>
+
+        <record id="rule_petty_cash_receipt_own" model="ir.rule">
+            <field name="name">Petty Cash Receipt: own branch only</field>
+            <field name="model_id" ref="model_otm_petty_cash_receipt"/>
+            <field name="domain_force">['|', '|', ('branch_id.manager_id', '=', user.id), ('branch_id.accountant_id', '=', user.id), ('branch_id.user_ids', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_user'))]"/>
+        </record>
+        <record id="rule_petty_cash_receipt_all" model="ir.rule">
+            <field name="name">Petty Cash Receipt: all branches (Accounts/Finance Manager and above)</field>
+            <field name="model_id" ref="model_otm_petty_cash_receipt"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_finance_manager'))]"/>
+        </record>
+
+        <record id="rule_petty_cash_replenishment_own" model="ir.rule">
+            <field name="name">Petty Cash Replenishment: own branch only</field>
+            <field name="model_id" ref="model_otm_petty_cash_replenishment"/>
+            <field name="domain_force">['|', '|', ('branch_id.manager_id', '=', user.id), ('branch_id.accountant_id', '=', user.id), ('branch_id.user_ids', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_user'))]"/>
+        </record>
+        <record id="rule_petty_cash_replenishment_all" model="ir.rule">
+            <field name="name">Petty Cash Replenishment: all branches (Accounts/Finance Manager and above)</field>
+            <field name="model_id" ref="model_otm_petty_cash_replenishment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_finance_manager'))]"/>
+        </record>
+
+        <record id="rule_petty_cash_transfer_own" model="ir.rule">
+            <field name="name">Petty Cash Transfer: own branch only (source or destination)</field>
+            <field name="model_id" ref="model_otm_petty_cash_transfer"/>
+            <field name="domain_force">['|', '|', '|', '|', '|', ('source_branch_id.manager_id', '=', user.id), ('source_branch_id.accountant_id', '=', user.id), ('source_branch_id.user_ids', 'in', [user.id]), ('destination_branch_id.manager_id', '=', user.id), ('destination_branch_id.accountant_id', '=', user.id), ('destination_branch_id.user_ids', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_user'))]"/>
+        </record>
+        <record id="rule_petty_cash_transfer_all" model="ir.rule">
+            <field name="name">Petty Cash Transfer: all branches (Accounts/Finance Manager and above)</field>
+            <field name="model_id" ref="model_otm_petty_cash_transfer"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_petty_cash_finance_manager'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+<record id="view_lead_import_wizard_form" model="ir.ui.view">
+    <field name="name">lead.import.wizard.form</field>
+    <field name="model">lead.import.wizard</field>
+    <field name="arch" type="xml">
+    <form string="Import Leads">
+    <sheet>
+
+        <!-- Step indicator -->
+        <div class="o_liw_steps">
+            <span class="o_liw_step" invisible="step != 'upload'">① Upload</span>
+            <span class="o_liw_step_done" invisible="step == 'upload'">① Upload ✓</span>
+            <span class="o_liw_step_arrow"> › </span>
+            <span class="o_liw_step" invisible="step != 'mapping'">② Map Columns</span>
+            <span class="o_liw_step_done" invisible="step not in ('preview','done')">② Map Columns ✓</span>
+            <span class="o_liw_step_idle" invisible="step in ('mapping','preview','done')">② Map Columns</span>
+            <span class="o_liw_step_arrow"> › </span>
+            <span class="o_liw_step" invisible="step != 'preview'">③ Preview</span>
+            <span class="o_liw_step_done" invisible="step != 'done'">③ Preview ✓</span>
+            <span class="o_liw_step_idle" invisible="step in ('preview','done')">③ Preview</span>
+            <span class="o_liw_step_arrow"> › </span>
+            <span class="o_liw_step" invisible="step != 'done'">④ Done</span>
+            <span class="o_liw_step_idle" invisible="step == 'done'">④ Done</span>
+        </div>
+
+        <!-- ══ STEP 1: UPLOAD ══════════════════════════════════════════ -->
+        <div invisible="step != 'upload'">
+            <div class="o_liw_title">📂 Upload File</div>
+            <group>
+                <group string="File">
+                    <field name="import_file" widget="binary" filename="file_name"
+                           string="CSV / Excel File"/>
+                    <field name="file_name" invisible="1"/>
+                    <field name="has_header" string="First Row is Header"/>
+                </group>
+                <group string="Duplicate Handling">
+                    <field name="duplicate_check_field" string="Check Duplicate By"/>
+                    <field name="duplicate_action" string="On Duplicate"/>
+                </group>
+            </group>
+            <group>
+                <group string="Defaults">
+                    <field name="default_quality" string="Default Quality"/>
+                    <field name="default_team_ids" string="Assign to Team(s) (Round Robin)"
+                           widget="many2many_tags"/>
+                    <field name="include_team_leads_in_import"
+                           string="Include Team Leads in Rotation"
+                           invisible="not default_team_ids"/>
+                    <field name="default_owner_id" string="Default Officer"
+                           invisible="default_team_ids"/>
+                    <field name="default_source_id" string="Default Lead Source"/>
+                </group>
+                <group string="Attendance to Quality">
+                    <field name="use_attendance_quality"
+                           string="Auto-set Quality from Attendance %"/>
+                </group>
+            </group>
+
+            <!-- Attendance rules table -->
+            <div invisible="not use_attendance_quality">
+                <div class="o_liw_subtitle">
+                    Attendance % Rules — edit ranges and quality as needed.
+                    Checked highest Min% first.
+                </div>
+                <field name="attendance_rule_ids" nolabel="1">
+                    <list editable="bottom">
+                        <field name="min_pct" string="Min %" optional="show"/>
+                        <field name="max_pct" string="Max %" optional="show"/>
+                        <field name="lead_quality" string="Set Quality To"/>
+                    </list>
+                </field>
+            </div>
+
+            <!-- Multi-sheet selector (Excel) -->
+            <group string="Sheet" invisible="not sheet_names_json or sheet_names_json == '[&quot;Sheet1&quot;]'">
+                <field name="selected_sheet" string="Select Sheet"/>
+            </group>
+            <field name="sheet_names_json" invisible="1"/>
+
+            <div class="o_liw_info">
+                Supported: .csv · .xlsx · .xls · .xlsm · Max 5,000 rows per import
+            </div>
+        </div>
+
+        <!-- ══ STEP 2: MAPPING ═════════════════════════════════════════ -->
+        <div invisible="step != 'mapping'">
+            <div class="o_liw_title">🗂️ Map Columns</div>
+            <div class="o_liw_subtitle">
+                <field name="total_rows" nolabel="1"/> rows found.
+                Map each file column to a lead field. Set to "Skip" to ignore.
+            </div>
+            <field name="column_map_ids" nolabel="1">
+                <list editable="bottom" create="0" delete="0">
+                    <field name="column_index" column_invisible="1"/>
+                    <field name="column_name" readonly="1" string="File Column"/>
+                    <field name="sample_values" readonly="1" string="Sample"/>
+                    <field name="lead_field" string="Maps To"/>
+                    <field name="create_if_new" string="Create if Missing"
+                           invisible="lead_field not in ('leads_source','course_inter')"/>
+                    <field name="default_value" string="Default"/>
+                </list>
+            </field>
+            <div class="o_liw_info">
+                Lead Source: common variants (FB/Facebook Ads, Insta/Instagram, Google Ads, Walk-in, etc.)
+                are auto-mapped to one source; auto-created if missing (when toggle is ON).
+                Course: auto-created if missing (when toggle is ON).
+                Officer: matched by name — must already exist.
+                Quality: accepts hot / warm / cold / follow up / first attempt / not responding etc.
+            </div>
+        </div>
+
+        <!-- ══ STEP 3: PREVIEW ════════════════════════════════════════ -->
+        <div invisible="step != 'preview'">
+            <div class="o_liw_title">👁 Preview (first 10 rows)</div>
+            <field name="preview_json" widget="lead_import_preview" nolabel="1"/>
+        </div>
+
+        <!-- ══ STEP 4: DONE ═══════════════════════════════════════════ -->
+        <div invisible="step != 'done'">
+            <div class="o_liw_title">✅ Import Complete</div>
+            <field name="result_json" widget="lead_import_result" nolabel="1"/>
+        </div>
+
+        <field name="step" invisible="1"/>
+        <field name="raw_data_json" invisible="1"/>
+
+    </sheet>
+    <footer>
+        <button string="Parse File" name="action_parse_file"
+                type="object" class="btn-primary" invisible="step != 'upload'"/>
+        <button string="Load Sheet" name="action_load_sheet"
+                type="object" class="btn-secondary"
+                invisible="step != 'upload' or not selected_sheet"/>
+
+        <button string="Preview" name="action_preview"
+                type="object" class="btn-primary" invisible="step != 'mapping'"/>
+        <button string="Back" name="action_back_to_upload"
+                type="object" class="btn-secondary" invisible="step != 'mapping'"/>
+
+        <button string="Import Now" name="action_import"
+                type="object" class="btn-primary" invisible="step != 'preview'"/>
+        <button string="Back to Mapping" name="action_back_to_mapping"
+                type="object" class="btn-secondary" invisible="step != 'preview'"/>
+
+        <button string="View Leads" name="action_open_leads"
+                type="object" class="btn-primary" invisible="step != 'done'"/>
+        <button string="Import Another" name="action_back_to_upload"
+                type="object" class="btn-secondary" invisible="step != 'done'"/>
+
+        <button string="Close" special="cancel" class="btn-secondary"/>
+    </footer>
+    </form>
+    </field>
+</record>
+
+<record id="action_lead_import_wizard" model="ir.actions.act_window">
+    <field name="name">Import Leads</field>
+    <field name="res_model">lead.import.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="view_id" ref="view_lead_import_wizard_form"/>
+</record>
+
+</odoo>
