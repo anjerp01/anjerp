@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lead_source_campaign_list" model="ir.ui.view">
+        <field name="name">lead.source.campaign.list</field>
+        <field name="model">lead.source.campaign</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="lead_source_id"/>
+                <field name="is_hiring"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lead_source_campaign_search" model="ir.ui.view">
+        <field name="name">lead.source.campaign.search</field>
+        <field name="model">lead.source.campaign</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="lead_source_id"/>
+                <filter string="Hiring campaigns" name="hiring" domain="[('is_hiring', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Lead Source" name="group_source" context="{'group_by': 'lead_source_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_lead_source_campaign" model="ir.actions.act_window">
+        <field name="name">Source Campaigns</field>
+        <field name="res_model">lead.source.campaign</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    
+    <record id="view_leads_source_form_campaigns" model="ir.ui.view">
+        <field name="name">leads.sources.form.campaigns</field>
+        <field name="model">leads.sources</field>
+        <field name="inherit_id" ref="custom_leads_19.view_leads_source_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <separator string="Source Campaigns"/>
+                <field name="campaign_ids">
+                    <list editable="bottom">
+                        <field name="sequence" widget="handle"/>
+                        <field name="name"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    
+    <record id="view_leads_logic_form_campaign" model="ir.ui.view">
+        <field name="name">leads.logic.form.campaign</field>
+        <field name="model">leads.logic</field>
+        <field name="inherit_id" ref="custom_leads_19.view_leads_logic_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='leads_source']" position="after">
+                <field name="source_campaign_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_leads_logic_list_campaign" model="ir.ui.view">
+        <field name="name">leads.logic.list.campaign</field>
+        <field name="model">leads.logic</field>
+        <field name="inherit_id" ref="custom_leads_19.view_leads_logic_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='leads_source']" position="after">
+                <field name="source_campaign_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_leads_logic_search_campaign" model="ir.ui.view">
+        <field name="name">leads.logic.search.campaign</field>
+        <field name="model">leads.logic</field>
+        <field name="inherit_id" ref="custom_leads_19.view_leads_logic_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='leads_source']" position="after">
+                <field name="source_campaign_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_lead_source_campaign" name="Source Campaigns" parent="custom_leads_19.menu_leads_config"
+              action="action_lead_source_campaign" sequence="3"
+              groups="custom_leads_19.group_super_admin,custom_leads_19.group_lead_manager,custom_leads_19.group_lead_team_lead"/>
+</odoo>

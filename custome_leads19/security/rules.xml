@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ── Super Admin: full access ─────────────────────────────────────── -->
+    <record id="rule_leads_super_admin" model="ir.rule">
+        <field name="name">Leads: Super Admin Full Access</field>
+        <field name="model_id" ref="model_leads_logic"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_super_admin'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ── Manager: full access ──────────────────────────────────────────── -->
+    <record id="rule_leads_manager" model="ir.rule">
+        <field name="name">Leads: Manager Full Access</field>
+        <field name="model_id" ref="model_leads_logic"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_manager'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ── Team Lead: sees only leads belonging to their team(s) ─────────
+         Traverses: lead.team_id → lead.team.team_lead_ids → hr.employee.user_id
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="rule_leads_team_lead" model="ir.rule">
+        <field name="name">Leads: Team Lead — Team Leads Only</field>
+        <field name="model_id" ref="model_leads_logic"/>
+        <field name="domain_force">[('team_id.team_lead_ids.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_team_lead'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ── Admission Officer: sees only leads assigned to them ───────────
+         Traverses: lead.lead_owner (hr.employee) → user_id
+    ──────────────────────────────────────────────────────────────────────── -->
+    <record id="rule_leads_admission_officer" model="ir.rule">
+        <field name="name">Leads: Admission Officer — Own Leads Only</field>
+        <field name="model_id" ref="model_leads_logic"/>
+        <field name="domain_force">[('lead_owner.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_users'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ── HR Assistant: only hiring (job applicant) leads ───────────────── -->
+    <record id="rule_leads_crash_head" model="ir.rule">
+        <field name="name">Leads: Crash Head Full Access</field>
+        <field name="model_id" ref="model_leads_logic"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_crash_head'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_leads_hr_assistant" model="ir.rule">
+        <field name="name">Leads: HR Assistant — Hiring Leads Only</field>
+        <field name="model_id" ref="model_leads_logic"/>
+        <field name="domain_force">[('is_hiring', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_hr_assistant'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_followup_hr_assistant" model="ir.rule">
+        <field name="name">Follow-ups: HR Assistant — hiring leads only</field>
+        <field name="model_id" ref="model_lead_followup"/>
+        <field name="domain_force">[('lead_id.is_hiring', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_hr_assistant'))]"/>
+    </record>
+
+    <!-- ── Tele Caller: only sees leads assigned to them ────────────────── -->
+    <record id="rule_leads_tele_caller" model="ir.rule">
+        <field name="name">Leads: Tele Caller Own Leads Only</field>
+        <field name="model_id" ref="model_leads_logic"/>
+        <field name="domain_force">[('tele_caller_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_tele_callers'))]"/>
+        <field name="perm_read"   eval="True"/>
+        <field name="perm_write"  eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+
+    <!-- ═══ Follow-ups: officers see their own, team leads see their team's ═══ -->
+    <record id="rule_followup_all" model="ir.rule">
+        <field name="name">Follow-ups: Manager / Super Admin — all</field>
+        <field name="model_id" ref="model_lead_followup"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_manager')), (4, ref('custom_leads_19.group_super_admin'))]"/>
+    </record>
+
+    <record id="rule_followup_team_lead" model="ir.rule">
+        <field name="name">Follow-ups: Team Lead — own team</field>
+        <field name="model_id" ref="model_lead_followup"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.team_id.team_lead_ids.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_team_lead'))]"/>
+    </record>
+
+    <record id="rule_followup_officer" model="ir.rule">
+        <field name="name">Follow-ups: Admission Officer — own only</field>
+        <field name="model_id" ref="model_lead_followup"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.lead_owner.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_users'))]"/>
+    </record>
+
+    <record id="rule_followup_tele_caller" model="ir.rule">
+        <field name="name">Follow-ups: Tele Caller — own only</field>
+        <field name="model_id" ref="model_lead_followup"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.tele_caller_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_tele_callers'))]"/>
+    </record>
+
+    <!-- Team lead may edit members only for their own team's officers -->
+    <record id="rule_team_member_team_lead" model="ir.rule">
+        <field name="name">Team members: Team Lead — own team</field>
+        <field name="model_id" ref="model_lead_team_member"/>
+        <field name="domain_force">[('team_id.team_lead_ids.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_team_lead'))]"/>
+        <field name="perm_read" eval="False"/>
+    </record>
+
+    <!-- Super Admin / Manager: full access to team members. Without these, a user who is also a Team Lead
+         (e.g. Administrator) only gets the "own team" rule above and cannot edit other teams. -->
+    <record id="rule_team_member_admin_all" model="ir.rule">
+        <field name="name">Team members: Super Admin / Manager — all</field>
+        <field name="model_id" ref="model_lead_team_member"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_super_admin')), (4, ref('custom_leads_19.group_lead_manager'))]"/>
+    </record>
+
+    <record id="rule_urgent_alert_own" model="ir.rule">
+        <field name="name">Urgent alerts: own only</field>
+        <field name="model_id" ref="model_lead_urgent_alert"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_urgent_alert_all" model="ir.rule">
+        <field name="name">Urgent alerts: Manager / Super Admin — all</field>
+        <field name="model_id" ref="model_lead_urgent_alert"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_manager')), (4, ref('custom_leads_19.group_super_admin'))]"/>
+    </record>
+
+    <!-- Coaching: managers see everything; officers see only their own finished reviews -->
+    <record id="rule_coach_review_all" model="ir.rule">
+        <field name="name">Coaching review: managers and team leads</field>
+        <field name="model_id" ref="model_lead_coaching_review"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_super_admin')), (4, ref('group_lead_manager')), (4, ref('group_lead_team_lead'))]"/>
+    </record>
+    <record id="rule_coach_review_own" model="ir.rule">
+        <field name="name">Coaching review: officer sees own finished reviews</field>
+        <field name="model_id" ref="model_lead_coaching_review"/>
+        <field name="domain_force">[('agent_id', '=', user.id), ('state', '=', 'done')]</field>
+        <field name="groups" eval="[(4, ref('group_lead_users')), (4, ref('group_lead_tele_callers'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_coach_line_all" model="ir.rule">
+        <field name="name">Coaching line: managers and team leads</field>
+        <field name="model_id" ref="model_lead_coaching_review_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_super_admin')), (4, ref('group_lead_manager')), (4, ref('group_lead_team_lead'))]"/>
+    </record>
+    <record id="rule_coach_line_own" model="ir.rule">
+        <field name="name">Coaching line: officer sees own finished reviews</field>
+        <field name="model_id" ref="model_lead_coaching_review_line"/>
+        <field name="domain_force">[('review_id.agent_id', '=', user.id), ('review_id.state', '=', 'done')]</field>
+        <field name="groups" eval="[(4, ref('group_lead_users')), (4, ref('group_lead_tele_callers'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ═══ Call logs, responses, counselling follow the lead visibility ═══ -->
+    <record id="rule_lead_call_log_all" model="ir.rule">
+        <field name="name">Call logs: full-visibility roles</field>
+        <field name="model_id" ref="model_lead_call_log"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_super_admin')), (4, ref('custom_leads_19.group_lead_manager')), (4, ref('custom_leads_19.group_lead_digital_team')), (4, ref('custom_leads_19.group_lead_digital_head')), (4, ref('custom_leads_19.group_lead_branch_head')), (4, ref('custom_leads_19.group_crash_head'))]"/>
+    </record>
+    <record id="rule_lead_call_log_team_lead" model="ir.rule">
+        <field name="name">Call logs: Team Lead - own team</field>
+        <field name="model_id" ref="model_lead_call_log"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.team_id.team_lead_ids.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_team_lead'))]"/>
+    </record>
+    <record id="rule_lead_call_log_officer" model="ir.rule">
+        <field name="name">Call logs: Officer - own</field>
+        <field name="model_id" ref="model_lead_call_log"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.lead_owner.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_users'))]"/>
+    </record>
+    <record id="rule_lead_call_log_tele" model="ir.rule">
+        <field name="name">Call logs: Tele Caller - own</field>
+        <field name="model_id" ref="model_lead_call_log"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.tele_caller_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_tele_callers'))]"/>
+    </record>
+    <record id="rule_lead_call_log_hr" model="ir.rule">
+        <field name="name">Call logs: HR Assistant - hiring leads</field>
+        <field name="model_id" ref="model_lead_call_log"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.is_hiring', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_hr_assistant'))]"/>
+    </record>
+    <record id="rule_lead_response_all" model="ir.rule">
+        <field name="name">Lead responses: full-visibility roles</field>
+        <field name="model_id" ref="model_lead_response"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_super_admin')), (4, ref('custom_leads_19.group_lead_manager')), (4, ref('custom_leads_19.group_lead_digital_team')), (4, ref('custom_leads_19.group_lead_digital_head')), (4, ref('custom_leads_19.group_lead_branch_head')), (4, ref('custom_leads_19.group_crash_head'))]"/>
+    </record>
+    <record id="rule_lead_response_team_lead" model="ir.rule">
+        <field name="name">Lead responses: Team Lead - own team</field>
+        <field name="model_id" ref="model_lead_response"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.team_id.team_lead_ids.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_team_lead'))]"/>
+    </record>
+    <record id="rule_lead_response_officer" model="ir.rule">
+        <field name="name">Lead responses: Officer - own</field>
+        <field name="model_id" ref="model_lead_response"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.lead_owner.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_users'))]"/>
+    </record>
+    <record id="rule_lead_response_tele" model="ir.rule">
+        <field name="name">Lead responses: Tele Caller - own</field>
+        <field name="model_id" ref="model_lead_response"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.tele_caller_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_tele_callers'))]"/>
+    </record>
+    <record id="rule_lead_response_hr" model="ir.rule">
+        <field name="name">Lead responses: HR Assistant - hiring leads</field>
+        <field name="model_id" ref="model_lead_response"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('lead_id.is_hiring', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_hr_assistant'))]"/>
+    </record>
+    <record id="rule_lead_counselling_all" model="ir.rule">
+        <field name="name">Counselling: full-visibility roles</field>
+        <field name="model_id" ref="model_lead_counselling"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_super_admin')), (4, ref('custom_leads_19.group_lead_manager')), (4, ref('custom_leads_19.group_lead_digital_team')), (4, ref('custom_leads_19.group_lead_digital_head')), (4, ref('custom_leads_19.group_lead_branch_head')), (4, ref('custom_leads_19.group_crash_head'))]"/>
+    </record>
+    <record id="rule_lead_counselling_team_lead" model="ir.rule">
+        <field name="name">Counselling: Team Lead - own team</field>
+        <field name="model_id" ref="model_lead_counselling"/>
+        <field name="domain_force">['|', ('counsellor_id', '=', user.id), ('lead_id.team_id.team_lead_ids.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_team_lead'))]"/>
+    </record>
+    <record id="rule_lead_counselling_officer" model="ir.rule">
+        <field name="name">Counselling: Officer - own</field>
+        <field name="model_id" ref="model_lead_counselling"/>
+        <field name="domain_force">['|', ('counsellor_id', '=', user.id), ('lead_id.lead_owner.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_users'))]"/>
+    </record>
+    <record id="rule_lead_counselling_tele" model="ir.rule">
+        <field name="name">Counselling: Tele Caller - own</field>
+        <field name="model_id" ref="model_lead_counselling"/>
+        <field name="domain_force">['|', ('counsellor_id', '=', user.id), ('lead_id.tele_caller_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_tele_callers'))]"/>
+    </record>
+    <record id="rule_lead_counselling_hr" model="ir.rule">
+        <field name="name">Counselling: HR Assistant - hiring leads</field>
+        <field name="model_id" ref="model_lead_counselling"/>
+        <field name="domain_force">['|', ('counsellor_id', '=', user.id), ('lead_id.is_hiring', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('custom_leads_19.group_lead_hr_assistant'))]"/>
+    </record>
+</odoo>

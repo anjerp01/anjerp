@@ -1,0 +1,57 @@
+from . import source
+from . import leads
+from . import log_cleanup_cron
+from . import allocation
+from . import connection
+from . import lead_admission_wizard
+from . import leads_confirm_wizard
+from . import leads_funnel_wizard
+from . import leads_schedule_wizard
+from . import res_company
+from . import res_config_settings
+from . import res_users
+from . import voxbay_call_wizard
+
+from . import kanban_quick_wizards
+from . import lead_daily_queue
+from . import manual_queue_wizard
+from . import lead_reattempt
+from . import lead_reattempt_bulk
+from . import leads_reattempt_extend
+from . import lead_team
+from . import lead_user_permission
+from . import lead_user_permission_bulk
+from . import lead_assignment_integration
+from . import bulk_assign_team_wizard
+from . import lead_campaign_bulk_wizard
+from . import call_campaign
+from . import call_report
+from . import campaign_generate_wizard
+from . import lead_counselling
+# must load AFTER lead_reattempt / leads (they extend models defined there)
+
+try:
+    from . import student_inherit
+except Exception:
+    pass
+from . import daily_goal
+from . import urgent_lead
+from . import lead_response_time
+from . import response_dashboard
+from . import lead_crash_course
+from . import lead_reports
+from . import lead_rules_settings
+from . import lead_coaching
+from . import lead_score
+from . import lead_merge
+from . import lead_indexes
+from . import lead_call_button
+from . import user_list_layout
+from . import lead_conversion
+from . import lead_bucket_dashboard
+from . import lead_hiring
+from . import hiring_process
+from . import lead_quality_config
+
+from . import lead_rules
+from . import cleanup_removed

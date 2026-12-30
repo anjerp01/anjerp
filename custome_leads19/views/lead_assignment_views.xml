@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         ASSIGNMENT HISTORY – Enhanced List View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_lead_assignment_history_list" model="ir.ui.view">
+        <field name="name">lead.assignment.history.list.extended</field>
+        <field name="model">lead.assignment.history</field>
+        <field name="arch" type="xml">
+            <list string="Assignment History" create="false" delete="false" default_order="assigned_date desc">
+                <field name="lead_id"/>
+                <field name="assigned_team_id" string="Team"/>
+                <field name="owner_id" string="Assigned To"/>
+                <field name="assignment_type" string="Type"/>
+                <field name="old_owner_id" string="Previous Owner" optional="hide"/>
+                <field name="old_team_id" string="Previous Team" optional="hide"/>
+                <field name="changed_by" string="Changed By"/>
+                <field name="assigned_date" string="Date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lead_assignment_history_form" model="ir.ui.view">
+        <field name="name">lead.assignment.history.form.extended</field>
+        <field name="model">lead.assignment.history</field>
+        <field name="arch" type="xml">
+            <form string="Assignment History" create="false">
+                <sheet>
+                    <group string="Assignment Details">
+                        <group>
+                            <field name="lead_id"/>
+                            <field name="assignment_type"/>
+                            <field name="assigned_date"/>
+                        </group>
+                        <group>
+                            <field name="assigned_team_id" string="Assigned Team"/>
+                            <field name="owner_id" string="Assigned To"/>
+                            <field name="changed_by"/>
+                            <field name="assigned_by"/>
+                        </group>
+                    </group>
+                    <group string="Previous Values (Reassignment)">
+                        <group>
+                            <field name="old_team_id"/>
+                            <field name="old_owner_id"/>
+                        </group>
+                        <group>
+                            <field name="new_team_id"/>
+                            <field name="new_owner_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lead_assignment_history_all" model="ir.actions.act_window">
+        <field name="name">Assignment History</field>
+        <field name="res_model">lead.assignment.history</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No assignment history yet.
+            </p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         LEADS.LOGIC – Smart Button for Assignment History
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_leads_logic_assignment_btn" model="ir.ui.view">
+        <field name="name">leads.logic.assignment.btn</field>
+        <field name="model">leads.logic</field>
+        <field name="inherit_id" ref="custom_leads_19.view_leads_logic_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_assignment_history" type="object" class="oe_stat_button" icon="fa-history">
+                    <field name="assignment_history_count" widget="statinfo" string="Assignments"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         MENUS – CRM → Configuration
+    ════════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Attach under existing Configuration menu (menu_leads_config) -->
+    <menuitem id="menu_lead_assignment_history" name="Assignment History" parent="custom_leads_19.menu_leads_config" action="action_lead_assignment_history_all" sequence="30" groups="custom_leads_19.group_super_admin,custom_leads_19.group_lead_manager"/>
+
+</odoo>

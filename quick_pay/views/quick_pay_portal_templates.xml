@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="portal_quick_pay_form" name="Quick Pay">
+        <t t-call="website.layout">
+            <div id="wrap" class="quick-pay-wrap">
+                <div class="container py-5" style="max-width:640px;">
+                    <div class="text-center mb-4">
+                        <h1 class="fw-bold">Quick Pay</h1>
+                        <p class="text-muted">
+                            Reserve your seat, pay your admission fee, or pay the full
+                            course fee — before your admission is completed.
+                        </p>
+                    </div>
+
+                    <div t-if="error" class="alert alert-danger" t-esc="error"/>
+
+                    <div id="qp_welcome_panel" class="qp-welcome-panel" style="display:none;">
+                        <div class="qp-welcome-emoji">🎉</div>
+                        <h2>You have paid successfully!</h2>
+                        <p>Welcome to Anjion Family.</p>
+                    </div>
+
+                    <form id="qp_main_form" action="/quick-pay/submit" method="post"
+                          enctype="multipart/form-data" class="quick-pay-card">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <div class="mb-3">
+                            <label class="form-label">Student Name *</label>
+                            <input type="text" name="student_name" class="form-control"
+                                   required="required"
+                                   t-att-value="form_values.get('student_name')"/>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Registered Mobile Number *</label>
+                                <input type="tel" name="phone" id="qp_phone" class="form-control"
+                                       required="required"
+                                       t-att-value="form_values.get('phone')"/>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Place</label>
+                                <input type="text" name="place" class="form-control"
+                                       t-att-value="form_values.get('place')"/>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email (optional)</label>
+                            <input type="email" name="email" class="form-control"
+                                   t-att-value="form_values.get('email')"/>
+                        </div>
+                        <div class="mb-3" t-if="officers">
+                            <label class="form-label">Admission Officer (optional)</label>
+                            <select name="admission_officer_id" class="form-select">
+                                <option value="">-- Not Applicable --</option>
+                                <t t-foreach="officers" t-as="o">
+                                    <option t-att-value="o.id"
+                                            t-att-selected="'selected' if str(o.id) == str(form_values.get('admission_officer_id')) else None">
+                                        <t t-esc="o.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                            <div class="form-text">Who helped you with this admission?</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Select Batch *</label>
+                                <select name="batch_id" id="qp_batch_id" class="form-select" required="required">
+                                    <option value="">-- Select Batch --</option>
+                                    <t t-foreach="batches" t-as="b">
+                                        <option t-att-value="b.id"
+                                                t-att-selected="'selected' if str(b.id) == str(form_values.get('batch_id')) else None">
+                                            <t t-esc="b.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fee Type *</label>
+                                <select name="fee_type" id="qp_fee_type" class="form-select" required="required">
+                                    <option value="">-- Select Fee Type --</option>
+                                    <t t-foreach="fee_types" t-as="ft">
+                                        <option t-att-value="ft[0]" t-att-data-code="ft[0]"
+                                                t-att-selected="'selected' if ft[0] == form_values.get('fee_type') else None">
+                                            <t t-esc="ft[1]"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3" id="qp_plan_wrap" style="display:none;">
+                            <label class="form-label">Course Fee Plan</label>
+                            <select name="fee_structure_id" id="qp_fee_structure_id" class="form-select"/>
+                        </div>
+
+                        <div class="mb-3" id="qp_custom_wrap" style="display:none;">
+                            <label class="form-label">Amount You Want to Pay ₹ *</label>
+                            <input type="number" name="custom_amount" id="qp_custom_amount"
+                                   class="form-control" min="1" step="0.01" placeholder="e.g. 1000"/>
+                            <div class="form-text" id="qp_custom_max_note"></div>
+                        </div>
+
+                        <div class="mb-3 qp-amount-box">
+                            <label class="form-label" id="qp_amount_label">Amount to Pay</label>
+                            <div class="qp-amount">₹ <span id="qp_amount">0.00</span></div>
+                            <div class="form-text" id="qp_amount_note">
+                                Transfer this amount via Bank/UPI, then upload your slip below.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Transaction Number (optional)</label>
+                            <input type="text" name="transaction_number" class="form-control"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Payment Slip *</label>
+                            <input type="file" name="payment_slip" class="form-control"
+                                   accept=".pdf,.jpg,.jpeg,.png" required="required"/>
+                            <div class="form-text">PDF, JPG or PNG, up to 5 MB.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" class="form-control" rows="2"/>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2">Submit</button>
+                    </form>
+                </div>
+            </div>
+
+            <script type="text/javascript">
+                (function () {
+                    var batchSel = document.getElementById('qp_batch_id');
+                    var feeTypeSel = document.getElementById('qp_fee_type');
+                    var phoneEl = document.getElementById('qp_phone');
+                    var planWrap = document.getElementById('qp_plan_wrap');
+                    var planSel = document.getElementById('qp_fee_structure_id');
+                    var customWrap = document.getElementById('qp_custom_wrap');
+                    var customAmountEl = document.getElementById('qp_custom_amount');
+                    var customMaxNoteEl = document.getElementById('qp_custom_max_note');
+                    var amountEl = document.getElementById('qp_amount');
+                    var amountLabelEl = document.getElementById('qp_amount_label');
+                    var amountNoteEl = document.getElementById('qp_amount_note');
+                    var welcomePanel = document.getElementById('qp_welcome_panel');
+                    var mainForm = document.getElementById('qp_main_form');
+
+                    // allowedCodes === null means "no restriction, show everything";
+                    // otherwise only option[data-code] values in the array stay
+                    // enabled. Two independent things narrow this list down:
+                    // which fee types this specific batch actually has configured
+                    // (checked as soon as a batch is picked, regardless of phone),
+                    // and whether the student already has a balance on an existing
+                    // enrollment (checked once phone is also known) — combined by
+                    // taking the intersection of both restrictions.
+                    var batchAvailableCodes = null;
+                    var balanceOnlyCodes = null;
+
+                    function applyFeeTypeFilter() {
+                        var allowed = null;
+                        if (batchAvailableCodes &amp;&amp; balanceOnlyCodes) {
+                            allowed = batchAvailableCodes.filter(function (c) {
+                                return balanceOnlyCodes.indexOf(c) !== -1;
+                            });
+                        } else {
+                            allowed = batchAvailableCodes || balanceOnlyCodes;
+                        }
+                        feeTypeSel.querySelectorAll('option[data-code]').forEach(function (opt) {
+                            var code = opt.getAttribute('data-code');
+                            var isAllowed = !allowed || allowed.indexOf(code) !== -1;
+                            opt.disabled = !isAllowed;
+                            opt.style.display = isAllowed ? '' : 'none';
+                        });
+                        if (allowed &amp;&amp; allowed.indexOf(feeTypeSel.value) === -1 &amp;&amp; allowed.length) {
+                            feeTypeSel.value = allowed[0];
+                        }
+                    }
+
+                    function refreshBatchAvailableFeeTypes() {
+                        var batchId = batchSel.value;
+                        if (!batchId) {
+                            batchAvailableCodes = null;
+                            applyFeeTypeFilter();
+                            return;
+                        }
+                        fetch('/quick-pay/batch_fee_amounts', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                jsonrpc: '2.0', method: 'call',
+                                params: {batch_id: batchId}
+                            })
+                        }).then(function (r) { return r.json(); })
+                          .then(function (data) {
+                            var result = data.result || {};
+                            // 'custom' isn't in this list (it has no fixed amount
+                            // to report — see the controller), but it should stay
+                            // available whenever the batch has a real course fee
+                            // plan to pay a partial amount towards, i.e. whenever
+                            // full_course itself is available.
+                            var codes = (result.fees || []).map(function (f) { return f.code; });
+                            if (codes.indexOf('full_course') !== -1) {
+                                codes.push('custom');
+                            }
+                            batchAvailableCodes = codes;
+                            applyFeeTypeFilter();
+                            refreshAmount();
+                        });
+                    }
+
+                    function setFeeTypeOptionsEnabled(onlyFullCourse) {
+                        balanceOnlyCodes = onlyFullCourse ? ['full_course', 'custom'] : null;
+                        applyFeeTypeFilter();
+                    }
+
+                    function checkStatus() {
+                        var batchId = batchSel.value;
+                        var phone = phoneEl.value.trim();
+                        if (!batchId || !phone) {
+                            mainForm.style.display = '';
+                            welcomePanel.style.display = 'none';
+                            setFeeTypeOptionsEnabled(false);
+                            return;
+                        }
+                        fetch('/quick-pay/check_status', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                jsonrpc: '2.0', method: 'call',
+                                params: {batch_id: batchId, phone: phone}
+                            })
+                        }).then(function (r) { return r.json(); })
+                          .then(function (data) {
+                            var result = data.result || {};
+                            if (result.status === 'fully_paid') {
+                                mainForm.style.display = 'none';
+                                welcomePanel.style.display = '';
+                                return;
+                            }
+                            mainForm.style.display = '';
+                            welcomePanel.style.display = 'none';
+                            setFeeTypeOptionsEnabled(result.status === 'has_balance');
+                            refreshAmount();
+                        });
+                    }
+
+                    batchSel.addEventListener('change', refreshBatchAvailableFeeTypes);
+
+                    function refreshAmount() {
+                        var batchId = batchSel.value;
+                        var feeType = feeTypeSel.value;
+                        customWrap.style.display = (feeType === 'custom') ? 'block' : 'none';
+                        if (!batchId || !feeType) {
+                            amountEl.textContent = '0.00';
+                            planWrap.style.display = 'none';
+                            return;
+                        }
+                        fetch('/quick-pay/fee_amount', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                jsonrpc: '2.0', method: 'call',
+                                params: {
+                                    batch_id: batchId, fee_type: feeType,
+                                    fee_structure_id: planSel.value || null,
+                                    phone: phoneEl.value || null,
+                                    custom_amount: customAmountEl.value || null
+                                }
+                            })
+                        }).then(function (r) { return r.json(); })
+                          .then(function (data) {
+                            var result = data.result || {};
+                            // The amount shown always reflects what the server
+                            // actually computed (including clamping a Custom
+                            // Amount to the real ceiling), never the raw
+                            // client-typed value directly — the server is the
+                            // source of truth here, same as every other fee type.
+                            amountEl.textContent = (result.amount || 0).toFixed(2);
+                            if (feeType === 'custom') {
+                                var maxAmt = result.max_custom_amount || 0;
+                                customAmountEl.max = maxAmt;
+                                customMaxNoteEl.textContent = maxAmt > 0
+                                    ? 'You can pay any amount up to ₹' + maxAmt.toFixed(2) + '.'
+                                    : '';
+                                amountLabelEl.textContent = 'Amount to Pay';
+                                amountNoteEl.textContent =
+                                    'Transfer this amount via Bank/UPI, then upload your slip below.';
+                            } else if (result.is_balance) {
+                                amountLabelEl.textContent = 'Your Balance Due';
+                                amountNoteEl.textContent =
+                                    'This is your remaining balance for this batch, not the full course fee. ' +
+                                    'Transfer this amount via Bank/UPI, then upload your slip below.';
+                            } else {
+                                amountLabelEl.textContent = 'Amount to Pay';
+                                amountNoteEl.textContent =
+                                    'Transfer this amount via Bank/UPI, then upload your slip below.';
+                            }
+                            if (feeType === 'full_course' &amp;&amp; result.plans &amp;&amp; result.plans.length > 1) {
+                                planWrap.style.display = 'block';
+                                planSel.innerHTML = '';
+                                result.plans.forEach(function (p) {
+                                    var opt = document.createElement('option');
+                                    opt.value = p.id;
+                                    opt.textContent = p.name;
+                                    planSel.appendChild(opt);
+                                });
+                            } else {
+                                planWrap.style.display = 'none';
+                            }
+                        });
+                    }
+
+                    batchSel.addEventListener('change', checkStatus);
+                    feeTypeSel.addEventListener('change', refreshAmount);
+                    planSel.addEventListener('change', refreshAmount);
+                    var customAmountDebounce;
+                    customAmountEl.addEventListener('input', function () {
+                        clearTimeout(customAmountDebounce);
+                        customAmountDebounce = setTimeout(refreshAmount, 400);
+                    });
+                    phoneEl.addEventListener('blur', checkStatus);
+
+                    // Pre-filled via a batch fee-info page link (?batch_id=&amp;fee_type=&amp;phone=)
+                    if (batchSel.value &amp;&amp; phoneEl.value) {
+                        checkStatus();
+                    } else if (batchSel.value &amp;&amp; feeTypeSel.value) {
+                        refreshAmount();
+                    }
+                })();
+            </script>
+        </t>
+    </template>
+
+    <template id="portal_quick_pay_thank_you" name="Quick Pay - Thank You">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-5 text-center" style="max-width:560px;">
+                    <div style="font-size:48px;">✅</div>
+                    <h1 class="fw-bold">Payment Request Submitted</h1>
+                    <p class="text-muted">
+                        Your reference number is
+                        <strong><t t-esc="ref"/></strong>.
+                        Our Accounts team will verify your payment shortly.
+                    </p>
+                    <a href="/quick-pay" class="btn btn-outline-primary mt-3">Submit Another</a>
+                    <div class="mt-3">
+                        <a t-attf-href="/quick-pay/search?ref=#{ref}" class="text-muted" style="font-size:13px;">
+                            Track this payment / check my receipt →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_batch_fee_info" name="Quick Pay - Batch Fee Info">
+        <t t-call="website.layout">
+            <div id="wrap" class="quick-pay-wrap">
+                <div class="container py-5" style="max-width:640px;">
+                    <div class="text-center mb-4">
+                        <div class="qp-batch-kicker">Fee Details</div>
+                        <h1 class="fw-bold"><t t-esc="batch.name"/></h1>
+                        <p class="text-muted">
+                            Choose what you'd like to pay. Each option takes you
+                            straight to the payment form for this batch.
+                        </p>
+                    </div>
+
+                    <div t-if="not fee_cards" class="alert alert-warning">
+                        No fees have been configured for this batch yet. Please
+                        contact us directly.
+                    </div>
+
+                    <div class="qp-balance-check mb-4">
+                        <label class="form-label" style="font-size:13px;">
+                            Already paid something towards this batch? Enter your
+                            registered mobile number to see your real remaining balance.
+                        </label>
+                        <div class="d-flex gap-2">
+                            <input type="tel" id="qp_check_phone" class="form-control" placeholder="Registered mobile number"/>
+                            <button type="button" id="qp_check_btn" class="btn btn-primary">Check My Balance</button>
+                        </div>
+                    </div>
+
+                    <div id="qp_welcome_panel" class="qp-welcome-panel" style="display:none;">
+                        <div class="qp-welcome-emoji">🎉</div>
+                        <h2>You have paid successfully!</h2>
+                        <p>Welcome to Anjion Family.</p>
+                    </div>
+
+                    <div id="qp_fee_cards_wrap">
+                        <div class="qp-fee-cards">
+                            <t t-foreach="fee_cards" t-as="c">
+                                <a t-attf-href="/quick-pay?batch_id=#{batch.id}&amp;fee_type=#{c['code']}"
+                                   t-att-data-code="c['code']"
+                                   t-attf-class="qp-fee-card js-qp-fee-card #{'qp-fee-card-highlight' if c['code'] == 'full_course' else ''}">
+                                    <div class="qp-fee-card-label">
+                                        <t t-esc="c['label']"/>
+                                        <span t-if="c['code'] == 'full_course'" class="badge text-bg-primary ms-1">Pay Full Amount</span>
+                                        <span class="badge text-bg-success ms-1 js-qp-balance-badge" style="display:none;">Your Balance</span>
+                                    </div>
+                                    <div class="qp-fee-card-amount">
+                                        ₹ <span class="js-qp-fee-amount"><t t-esc="'{:,.2f}'.format(c['amount'])"/></span>
+                                    </div>
+                                    <div class="qp-fee-card-cta">Pay this →</div>
+                                </a>
+                            </t>
+                        </div>
+                    </div>
+
+                    <p class="text-muted text-center mt-4" style="font-size:12px;">
+                        Already paid something towards this batch? Enter your
+                        registered mobile number above and we'll show your
+                        actual remaining balance before you pay.
+                    </p>
+                </div>
+            </div>
+
+            <script type="text/javascript">
+                (function () {
+                    var phoneEl = document.getElementById('qp_check_phone');
+                    var btn = document.getElementById('qp_check_btn');
+                    var batchId = <t t-esc="batch.id"/>;
+                    var welcomePanel = document.getElementById('qp_welcome_panel');
+                    var cardsWrap = document.getElementById('qp_fee_cards_wrap');
+
+                    function showAllCards() {
+                        cardsWrap.style.display = '';
+                        welcomePanel.style.display = 'none';
+                        document.querySelectorAll('.js-qp-fee-card').forEach(function (c) {
+                            c.style.display = '';
+                        });
+                    }
+
+                    function checkBalance() {
+                        var phone = phoneEl.value.trim();
+                        if (!phone) { showAllCards(); return; }
+                        fetch('/quick-pay/batch_fee_amounts', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                jsonrpc: '2.0', method: 'call',
+                                params: {batch_id: batchId, phone: phone}
+                            })
+                        }).then(function (r) { return r.json(); })
+                          .then(function (data) {
+                            var result = data.result || {};
+
+                            if (result.status === 'fully_paid') {
+                                cardsWrap.style.display = 'none';
+                                welcomePanel.style.display = '';
+                                return;
+                            }
+
+                            welcomePanel.style.display = 'none';
+                            cardsWrap.style.display = '';
+
+                            if (result.status === 'has_balance') {
+                                // Only the balance (Full Course Fee card) makes
+                                // sense once something's already been paid —
+                                // Admission/Reservation are already covered.
+                                document.querySelectorAll('.js-qp-fee-card').forEach(function (c) {
+                                    c.style.display = (c.getAttribute('data-code') === 'full_course') ? '' : 'none';
+                                });
+                                var card = document.querySelector('.js-qp-fee-card[data-code="full_course"]');
+                                if (card) {
+                                    card.querySelector('.js-qp-fee-amount').textContent = result.balance.toFixed(2);
+                                    card.href = '/quick-pay?batch_id=' + batchId + '&amp;fee_type=full_course' +
+                                        '&amp;phone=' + encodeURIComponent(phone);
+                                    var badge = card.querySelector('.js-qp-balance-badge');
+                                    badge.style.display = 'inline-block';
+                                }
+                                return;
+                            }
+
+                            // status === 'new' — show every configured fee at
+                            // its sticker price, nothing paid yet.
+                            var fees = result.fees || [];
+                            document.querySelectorAll('.js-qp-fee-card').forEach(function (c) {
+                                c.style.display = '';
+                            });
+                            fees.forEach(function (f) {
+                                var card = document.querySelector('.js-qp-fee-card[data-code="' + f.code + '"]');
+                                if (!card) { return; }
+                                card.querySelector('.js-qp-fee-amount').textContent = f.amount.toFixed(2);
+                                card.href = '/quick-pay?batch_id=' + batchId + '&amp;fee_type=' + f.code +
+                                    (phone ? '&amp;phone=' + encodeURIComponent(phone) : '');
+                                var badge = card.querySelector('.js-qp-balance-badge');
+                                badge.style.display = f.is_balance ? 'inline-block' : 'none';
+                            });
+                        });
+                    }
+
+                    btn.addEventListener('click', checkBalance);
+                    phoneEl.addEventListener('keydown', function (ev) {
+                        if (ev.key === 'Enter') { ev.preventDefault(); checkBalance(); }
+                    });
+                })();
+            </script>
+        </t>
+    </template>
+
+    <template id="portal_search" name="Quick Pay - Search My Payment">
+        <t t-call="website.layout">
+            <div id="wrap" class="quick-pay-wrap">
+                <div class="container py-5" style="max-width:680px;">
+                    <div class="text-center mb-4">
+                        <div class="qp-batch-kicker">Quick Pay</div>
+                        <h1 class="fw-bold">Search My Payment</h1>
+                        <p class="text-muted">
+                            Enter your Payment Reference Number and your registered
+                            mobile number to see your payments.
+                        </p>
+                    </div>
+
+                    <form action="/quick-pay/search" method="get" class="quick-pay-card mb-4">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-5">
+                                <label class="form-label">Payment Reference Number</label>
+                                <input type="text" name="ref" class="form-control"
+                                       placeholder="e.g. QP000123" t-att-value="ref"/>
+                            </div>
+                            <div class="col-md-1 text-center text-muted">and</div>
+                            <div class="col-md-4">
+                                <label class="form-label">Registered Mobile Number</label>
+                                <input type="tel" name="phone" class="form-control"
+                                       placeholder="Mobile number" t-att-value="phone"/>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">Search</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div t-if="error" class="alert alert-warning" t-esc="error"/>
+
+                    <div t-if="balances" class="mb-4">
+                        <h2 style="font-size:18px;font-weight:700;">Outstanding Balance</h2>
+                        <div class="qp-fee-cards">
+                            <t t-foreach="balances" t-as="b">
+                                <a t-attf-href="/quick-pay?batch_id=#{b['batch_id']}&amp;fee_type=full_course&amp;phone=#{b['phone']}"
+                                   class="qp-fee-card qp-fee-card-highlight">
+                                    <div class="qp-fee-card-label">
+                                        <t t-esc="b['batch_name']"/>
+                                        <span class="badge text-bg-success ms-1">Your Balance</span>
+                                    </div>
+                                    <div class="qp-fee-card-amount">₹ <t t-esc="'{:,.2f}'.format(b['due_amount'])"/></div>
+                                    <div class="qp-fee-card-cta">Pay this balance →</div>
+                                </a>
+                            </t>
+                        </div>
+                    </div>
+
+                    <div t-if="rows">
+                        <h2 style="font-size:18px;font-weight:700;">Payment History</h2>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Date</th>
+                                    <th>Batch</th>
+                                    <th>Fee Type</th>
+                                    <th class="text-end">Amount ₹</th>
+                                    <th>Status</th>
+                                    <th>Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="rows" t-as="r">
+                                    <td><t t-esc="r['name']"/></td>
+                                    <td><t t-esc="r['date']"/></td>
+                                    <td><t t-esc="r['batch_name']"/></td>
+                                    <td><t t-esc="r['fee_type_label']"/></td>
+                                    <td class="text-end"><t t-esc="'{:,.2f}'.format(r['amount'])"/></td>
+                                    <td>
+                                        <span t-attf-class="badge #{'text-bg-success' if r['state'] == 'converted' else 'text-bg-secondary' if r['state'] == 'submitted' else 'text-bg-danger' if r['state'] == 'rejected' else 'text-bg-light'}">
+                                            <t t-esc="r['state_label']"/>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a t-if="r['state'] == 'converted'" t-attf-href="/quick-pay/receipt/#{r['name']}?token=#{r['token']}"
+                                           target="_blank" class="btn btn-sm btn-outline-primary">Download</a>
+                                        <span t-else="" class="text-muted">—</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_batch_not_found" name="Quick Pay - Batch Not Found">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-5 text-center" style="max-width:560px;">
+                    <h1 class="fw-bold">Batch Not Found</h1>
+                    <p class="text-muted">
+                        This batch link is invalid or no longer active.
+                        Please contact us for the correct payment link.
+                    </p>
+                    <a href="/quick-pay" class="btn btn-outline-primary mt-3">Go to Quick Pay</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

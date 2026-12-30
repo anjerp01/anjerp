@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="view_res_config_settings_leads" model="ir.ui.view">
+        <field name="name">res.config.settings.leads</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Leads" name="custom_leads_19" groups="custom_leads_19.group_super_admin">
+                    <block title="Voxbay Click-to-Call">
+                        <setting string="Voxbay UID">
+                            <field name="voxbay_uid"/>
+                        </setting>
+                        <setting string="Voxbay UPIN">
+                            <field name="voxbay_upin"/>
+                        </setting>
+                        <setting string="Caller ID (DID)">
+                            <field name="voxbay_callerid"/>
+                        </setting>
+                        <setting string="Auto-Create Lead (Incoming)" help="Create a new lead when an incoming call comes from an unknown number.">
+                            <field name="auto_create_lead_incoming"/>
+                        </setting>
+                        <setting string="Auto-Create Lead (Outgoing)" help="Create a new lead when an outgoing call is dialed to an unknown number.">
+                            <field name="auto_create_lead_outgoing"/>
+                        </setting>
+                    </block>
+                    <block title="Bonvoice Click-to-Call">
+                        <setting string="Username">
+                            <field name="bonvoice_username"/>
+                        </setting>
+                        <setting string="Password">
+                            <field name="bonvoice_password" password="True"/>
+                        </setting>
+                        <setting string="API URL">
+                            <field name="bonvoice_url"/>
+                        </setting>
+                        <setting string="Leg A Caller ID">
+                            <field name="bonvoice_leg_a_caller_id"/>
+                        </setting>
+                        <setting string="Leg B Caller ID">
+                            <field name="bonvoice_leg_b_caller_id"/>
+                        </setting>
+                        <setting string="Webhook URL (call tracking)" help="Paste this URL in the Bonvoice panel as the CDR / call-event callback URL. It contains a secret token - do not share it publicly.">
+                            <field name="bonvoice_webhook_url" readonly="1"/>
+                        </setting>
+                    </block>
+                    <block title="Webhook URLs (secret - do not share)">
+                        <setting string="Voxbay webhook URL"><field name="voxbay_webhook_url" readonly="1"/></setting>
+                        <setting string="WordPress webhook URL"><field name="wp_webhook_url" readonly="1"/></setting>
+                    </block>
+                    <block title="Follow-Up Popup">
+                        <setting string="Enable Follow-Up Popup" help="Show a popup with today's follow-ups when opening the Leads view.">
+                            <field name="enable_followup_popup"/>
+                        </setting>
+                    </block>
+                    <block title="Urgent New-Lead Popup">
+                        <setting string="Show urgent popup for new leads" help="When a lead with quality New is assigned to an admission officer, a red 'Urgent - call now' card with the lead details appears on their screen (even during another call) and returns every few minutes until the lead is worked.">
+                            <field name="urgent_lead_popup"/>
+                        </setting>
+                        <setting string="Only for these lead sources" help="Choose Meta (or any sources) to show the urgent popup only for them. Leave empty for every source. Popups already waiting for other sources are closed automatically.">
+                            <field name="urgent_source_ids" widget="many2many_tags" options="{'no_create': True}" invisible="not urgent_lead_popup"/>
+                        </setting>
+                        <setting string="Only recent leads" invisible="not urgent_lead_popup" help="Days back a lead may have arrived and still raise the popup. 0 = today only, 1 = yesterday and today. The popup also shows only on the day the lead is assigned.">
+                            <field name="urgent_age_days"/>
+                        </setting>
+                        <setting string="RNR call needed popup" invisible="not urgent_lead_popup" help="After this hour (24h clock, India time) the officer gets a popup for a lead they called but nobody answered, if it was not called again since that hour. Hidden as soon as they call. 0 = off.">
+                            <field name="urgent_rnr_hour"/>
+                        </setting>
+                    </block>
+                    <block title="Crash Course">
+                        <setting string="Crash Course option" help="ON: an officer can move a lead to the Crash Course menu (checkbox and button on the lead). OFF: the option and the menu are hidden, and those leads show in Leads again.">
+                            <field name="group_crash_course_on"/>
+                        </setting>
+                    </block>
+                    <block title="Call Timer Popup">
+                        <setting string="Enable Call Timer Popup" help="When ON: clicking Call opens the timer overlay with duration tracking and recording. When OFF: clicking Call directly dials via tel: link with no overlay.">
+                            <field name="enable_call_timer"/>
+                            <div class="text-muted ms-2" style="font-size:12px;margin-top:-6px;margin-bottom:8px;">
+                                Show countdown timer during calls
+                            </div>
+                            <field name="admission_batch_required"/>
+                            <div class="text-muted ms-2" style="font-size:12px;margin-top:-6px;">
+                                When ON — officers must pick a batch &amp; fee to confirm admission.<br/>
+                                When OFF — one click converts lead to admission (no batch/fee needed).
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Call button">
+                        <setting string="Call button uses" help="The 📞 Call button on a lead dials through this service and the call is recorded and logged by it.">
+                            <field name="call_provider"/>
+                        </setting>
+                        <setting string="Phone app link" help="Used by the Softphone option. Use sip: if MicroSIP or Zoiper is set as the handler for sip links, otherwise tel:." invisible="call_provider not in ('softphone', 'auto')">
+                            <field name="dial_scheme"/>
+                        </setting>
+                    </block>
+                    <block title="Daily Call Goal">
+                        <setting string="Calls per officer per day" help="Shown as the progress ring on each officer's dashboard in the Next.js app.">
+                            <field name="daily_call_goal"/>
+                        </setting>
+                    </block>
+                    </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>
